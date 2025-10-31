@@ -1,0 +1,7 @@
+.env
+./bmad-core
+.trae/
+/docs
+/node_modules
+/web-bundles
+components.json.md
