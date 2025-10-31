@@ -1,7 +1,7 @@
 .env
-./bmad-core
+.bmad-core/
 .trae/
-/docs
-/node_modules
-/web-bundles
+docs/
+node_modules/
+web-bundles/
 components.json.md
