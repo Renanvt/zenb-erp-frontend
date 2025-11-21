@@ -1,5 +1,5 @@
 # Multi-stage build para otimização
-FROM --platform=linux/arm64 node:20-alpine AS base
+FROM --platform=linux/arm64 node:25-alpine AS base
 
 # Instalar pnpm
 RUN npm install -g pnpm@8.15.0
