@@ -1,5 +1,68 @@
 {
+  "name": "zenb-erp",
+  "version": "1.0.0",
+  "description": "Sistema ERP moderno para pequenas e médias empresas",
+  "private": true,
+  "engines": {
+    "node": ">=20.11.0",
+    "pnpm": ">=8.15.0"
+  },
+  "packageManager": "pnpm@8.15.0",
+  "scripts": {
+    "dev": "concurrently \"pnpm dev:backend\" \"pnpm dev:frontend\"",
+    "dev:frontend": "pnpm --filter frontend dev",
+    "dev:backend": "pnpm --filter backend dev",
+    "build": "pnpm build:shared && pnpm build:backend && pnpm build:frontend",
+    "build:shared": "pnpm --filter shared build",
+    "build:frontend": "pnpm --filter frontend build",
+    "build:backend": "pnpm --filter backend build",
+    "test": "pnpm test:backend && pnpm test:frontend",
+    "test:frontend": "pnpm --filter frontend test",
+    "test:backend": "pnpm --filter backend test",
+    "test:watch": "concurrently \"pnpm test:backend:watch\" \"pnpm test:frontend:watch\"",
+    "test:backend:watch": "pnpm --filter backend test:watch",
+    "test:frontend:watch": "pnpm --filter frontend test:watch",
+    "test:coverage": "pnpm test:backend:coverage && pnpm test:frontend:coverage",
+    "test:backend:coverage": "pnpm --filter backend test:coverage",
+    "test:frontend:coverage": "pnpm --filter frontend test:coverage",
+    "lint": "pnpm --recursive lint",
+    "lint:fix": "pnpm --recursive lint:fix",
+    "lint:backend": "pnpm --filter backend lint",
+    "lint:frontend": "pnpm --filter frontend lint",
+    "type-check": "pnpm --recursive type-check",
+    "type-check:backend": "pnpm --filter backend type-check",
+    "type-check:frontend": "pnpm --filter frontend type-check",
+    "test:integration": "pnpm --filter backend test:integration",
+    "clean": "pnpm --recursive clean && rm -rf node_modules",
+    "install:all": "pnpm install",
+    "docker:dev": "docker-compose up -d",
+    "docker:down": "docker-compose down",
+    "docker:logs": "docker-compose logs -f",
+    "ci:install": "pnpm install --frozen-lockfile",
+    "ci:build": "pnpm build",
+    "ci:test": "pnpm test",
+    "ci:lint": "pnpm lint",
+    "ci:type-check": "pnpm type-check"
+  },
   "devDependencies": {
-    "shadcn": "^3.5.0"
+    "@playwright/test": "1.56.1",
+    "@types/node": "20.11.0",
+    "concurrently": "8.2.2",
+    "shadcn": "3.5.0",
+    "typescript": "5.3.3"
+  },
+  "keywords": [
+    "erp",
+    "react",
+    "nodejs",
+    "typescript",
+    "oracle-cloud",
+    "arm64"
+  ],
+  "author": "Zenb ERP Team",
+  "license": "MIT",
+  "dependencies": {
+    "playwright": "^1.56.1",
+    "puppeteer": "^24.27.0"
   }
 }
