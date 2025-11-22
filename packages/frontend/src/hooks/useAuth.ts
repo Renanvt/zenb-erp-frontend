@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, useEffect, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { authService } from '../services/auth'
+import { supabaseAuthService } from '../services/supabase-auth'
 import {
   LoginCredentials,
   User,
@@ -22,11 +23,12 @@ export function useAuth(): AuthContextType {
   const navigate = useNavigate()
   const [error, setError] = useState<string | null>(null)
   const [isRefreshing, setIsRefreshing] = useState(false)
+  const USE_SUPABASE = (typeof import.meta !== 'undefined' && (import.meta as any).env?.VITE_USE_SUPABASE_AUTH === 'true')
 
   // Query para verificar se o usuário está autenticado
   const { data, isLoading: isLoadingUser, error: meError } = useQuery({
     queryKey: AUTH_QUERY_KEYS.me,
-    queryFn: authService.me,
+    queryFn: USE_SUPABASE ? supabaseAuthService.me : authService.me,
     enabled: !isRefreshing,
     retry: false,
     staleTime: 5 * 60 * 1000,
@@ -34,10 +36,11 @@ export function useAuth(): AuthContextType {
 
   // Mutation para login
   const loginMutation = useMutation({
-    mutationFn: authService.login,
-    onSuccess: (resp) => {
+    mutationFn: USE_SUPABASE ? supabaseAuthService.login : authService.login,
+    onSuccess: (resp: any) => {
       setError(null)
-      queryClient.setQueryData(AUTH_QUERY_KEYS.me, { user: resp.user })
+      const userData = USE_SUPABASE ? resp : resp.user
+      queryClient.setQueryData(AUTH_QUERY_KEYS.me, { user: userData })
       queryClient.invalidateQueries({ queryKey: AUTH_QUERY_KEYS.user })
     },
     onError: (error: any) => {
@@ -48,7 +51,7 @@ export function useAuth(): AuthContextType {
 
   // Mutation para logout
   const logoutMutation = useMutation({
-    mutationFn: authService.logout,
+    mutationFn: USE_SUPABASE ? supabaseAuthService.logout : authService.logout,
     onSuccess: () => {
       setError(null)
       queryClient.clear()
@@ -77,10 +80,15 @@ export function useAuth(): AuthContextType {
   // Função para refresh token (chamada automaticamente pelos interceptors)
   const refreshToken = useCallback(async () => {
     try {
-      const refreshed = await authService.status().catch(() => null)
-      if (!refreshed) {}
-      const userData = await authService.me()
-      queryClient.setQueryData(AUTH_QUERY_KEYS.me, userData)
+      if (USE_SUPABASE) {
+        const userData = await supabaseAuthService.me()
+        queryClient.setQueryData(AUTH_QUERY_KEYS.me, userData)
+      } else {
+        const refreshed = await authService.status().catch(() => null)
+        if (!refreshed) {}
+        const userData = await authService.me()
+        queryClient.setQueryData(AUTH_QUERY_KEYS.me, userData)
+      }
     } catch {}
   }, [queryClient])
 
