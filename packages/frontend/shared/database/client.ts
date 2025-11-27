@@ -19,6 +19,12 @@ if ((!supabaseUrl || !supabaseAnonKey) && typeof process !== 'undefined' && proc
 
 if (!supabaseUrl || !supabaseAnonKey) {
   console.warn('[Supabase] Variáveis de ambiente não configuradas. Defina VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY.')
+} else {
+  console.log('[Supabase Config]', {
+    url: supabaseUrl,
+    keyPrefix: supabaseAnonKey.substring(0, 10) + '...',
+    envSource: typeof import.meta !== 'undefined' ? 'import.meta' : 'process.env'
+  })
 }
 
 export const supabase = createClient(supabaseUrl, supabaseAnonKey)
